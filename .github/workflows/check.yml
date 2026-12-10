@@ -34,10 +34,19 @@ jobs:
         if: steps.cache-pip.outputs.cache-hit != 'true'
         run: pip install -r requirements.txt
 
-      - name: Install ffmpeg
+      - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg libcairo2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install local math renderer
+        run: npm ci --omit=dev
 
       - name: Cache ASR models
         id: cache-models
@@ -202,6 +211,10 @@ jobs:
             exit 0
           fi
 
+          # Persist even an empty list; the snapshot time lets the editor
+          # distinguish current data from an older encrypted database.
+          export SUBSCRIPTION_SNAPSHOT_AT=$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)
+          python scripts/sync_subscription_meta.py data/icourse.db
           AFTER=$(md5sum data/icourse.db | cut -d' ' -f1)
           if [ "$AFTER" = "${{ steps.db-before.outputs.hash }}" ]; then
             echo "Database unchanged, skipping commit."
@@ -228,6 +241,8 @@ jobs:
             DEPLOY_DB=data/remote.db
           fi
 
+          python scripts/sync_subscription_meta.py "$DEPLOY_DB"
+
           # Re-shard the merged DB and stage to a clean tree for force-push.
           rm -rf data/sharded_out
           mkdir -p data/sharded_out
@@ -247,3 +262,10 @@ jobs:
           git commit -q -m "chore: update encrypted database (sharded v2)"
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
           git push --force origin data
+
+  request-cleanup:
+    needs: check
+    if: ${{ always() }}
+    permissions:
+      actions: write
+    uses: ./.github/workflows/request-cleanup.yml
