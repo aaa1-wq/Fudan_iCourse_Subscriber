@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="iCourse 遥控" />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <title>iCourse Actions 遥控</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%23007aff'/%3E%3Cpolygon points='46,34 46,86 90,60' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23007aff'/%3E%3Cpolygon points='68,50 68,130 136,90' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --card: #ffffff;
+      --text: #1c1c1e;
+      --sub: #6c6c70;
+      --border: rgba(60, 60, 67, 0.12);
+      --blue: #007aff;
+      --blue-press: #0062cc;
+      --green: #34c759;
+      --orange: #ff9500;
+      --red: #ff3b30;
+      --gray-pill: #e5e5ea;
+      --input-bg: #f2f2f7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #000000;
+        --card: #1c1c1e;
+        --text: #ffffff;
+        --sub: #98989d;
+        --border: rgba(255, 255, 255, 0.12);
+        --blue: #0a84ff;
+        --blue-press: #0060df;
+        --green: #30d158;
+        --orange: #ff9f0a;
+        --red: #ff453a;
+        --gray-pill: #2c2c2e;
+        --input-bg: #2c2c2e;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .title-group h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .repo-tag {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 2px;
+      word-break: break-all;
+    }
+    .icon-btn {
+      border: none;
+      background: var(--card);
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .icon-btn:active { opacity: 0.7; }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .run-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 17px;
+      font-weight: 600;
+      color: #ffffff;
+      background: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .run-btn:active:not(:disabled) {
+      transform: scale(0.985);
+      background: var(--blue-press);
+    }
+    .run-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 10px;
+      line-height: 1.5;
+      text-align: center;
+    }
+    .toast {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.ok { background: rgba(52, 199, 89, 0.14); color: var(--green); }
+    .toast.err { background: rgba(255, 59, 48, 0.14); color: var(--red); }
+    .toast.info { background: rgba(0, 122, 255, 0.14); color: var(--blue); }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .link-btn {
+      border: none;
+      background: none;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+    .run-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .run-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--input-bg);
+      text-decoration: none;
+      color: inherit;
+    }
+    .run-main {
+      min-width: 0;
+      flex: 1;
+    }
+    .run-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .run-meta {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 3px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .b-success { background: rgba(52, 199, 89, 0.16); color: var(--green); }
+    .b-running { background: rgba(255, 149, 0, 0.18); color: var(--orange); }
+    .b-fail { background: rgba(255, 59, 48, 0.16); color: var(--red); }
+    .b-other { background: var(--gray-pill); color: var(--sub); }
+
+    .cancel-btn {
+      border: none;
+      background: rgba(255, 59, 48, 0.15);
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .settings-panel { display: none; }
+    .settings-panel.open { display: block; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-secondary {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--gray-pill);
+      color: var(--text);
+    }
+    .btn-primary-sm {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+    }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .empty {
+      text-align: center;
+      color: var(--sub);
+      font-size: 13px;
+      padding: 18px 0;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .footer-links a {
+      color: var(--sub);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title-group">
+        <h1>iCourse 遥控</h1>
+        <div class="repo-tag" id="repoTag">aaa1-wq/Fudan_iCourse_Subscriber</div>
+      </div>
+      <button class="icon-btn" id="toggleSettingsBtn" type="button">设置 Token</button>
+    </header>
+
+    <div class="card settings-panel" id="settingsPanel">
+      <label for="tokenInput">GitHub Personal Access Token</label>
+      <input id="tokenInput" type="password" placeholder="粘贴 ghp_ 或 github_pat_ 开头的 Token" autocomplete="off" />
+      <label for="repoInput">仓库（owner/repo）</label>
+      <input id="repoInput" type="text" placeholder="aaa1-wq/Fudan_iCourse_Subscriber" autocomplete="off" />
+      <div class="btn-row">
+        <button class="btn-primary-sm" id="saveSettingsBtn" type="button">保存</button>
+        <button class="btn-secondary" id="clearTokenBtn" type="button">清除 Token</button>
+      </div>
+      <div class="hint" style="text-align:left; margin-top:10px;">
+        Token 仅保存在当前手机浏览器本地，不会上传到任何第三方服务器。<br />
+        权限要求：Fine-grained PAT 开启 <b>Actions: Read and write</b>（或 Classic PAT 勾选 <b>workflow</b>）。
+      </div>
+    </div>
+
+    <div class="card">
+      <button class="run-btn" id="runBtn" type="button">
+        <span id="runBtnIcon">▶</span>
+        <span id="runBtnText">运行 iCourse Check</span>
+      </button>
+      <div class="toast" id="toast"></div>
+      <div class="hint" id="pollHint">点击后将触发 main 分支的 iCourse Check，并自动追踪进度。</div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>最近运行记录</h2>
+        <button class="link-btn" id="refreshBtn" type="button">刷新</button>
+      </div>
+      <div class="run-list" id="runList">
+        <div class="empty">正在加载运行记录...</div>
+      </div>
+    </div>
+
+    <div class="footer-links">
+      <a href="./" id="homeLink">课程摘要主页</a>
+      <a href="https://github.com/aaa1-wq/Fudan_iCourse_Subscriber/actions/workflows/check.yml" id="actionsLink" target="_blank" rel="noopener">GitHub Actions</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const WORKFLOW_FILE = "check.yml";
+      const BRANCH = "main";
+      const LS_TOKEN = "ics_remote_token";
+      const LS_REPO = "ics_remote_repo";
+
+      const $ = (id) => document.getElementById(id);
+      const repoTag = $("repoTag");
+      const settingsPanel = $("settingsPanel");
+      const toggleSettingsBtn = $("toggleSettingsBtn");
+      const tokenInput = $("tokenInput");
+      const repoInput = $("repoInput");
+      const saveSettingsBtn = $("saveSettingsBtn");
+      const clearTokenBtn = $("clearTokenBtn");
+      const runBtn = $("runBtn");
+      const runBtnIcon = $("runBtnIcon");
+      const runBtnText = $("runBtnText");
+      const toast = $("toast");
+      const pollHint = $("pollHint");
+      const runList = $("runList");
+      const refreshBtn = $("refreshBtn");
+      const actionsLink = $("actionsLink");
+
+      let pollTimer = null;
+
+      function detectDefaultRepo() {
+        const host = location.hostname;
+        const path = location.pathname.split("/").filter(Boolean);
+        if (host.endsWith(".github.io") && path.length > 0) {
+          return host.replace(".github.io", "") + "/" + path[0];
+        }
+        return "aaa1-wq/Fudan_iCourse_Subscriber";
+      }
+
+      function getRepo() {
+        return (localStorage.getItem(LS_REPO) || detectDefaultRepo()).trim();
+      }
+
+      function getToken() {
+        const dedicated = (localStorage.getItem(LS_TOKEN) || "").trim();
+        if (dedicated) return dedicated;
+        // Reuse token saved by main frontend if on the same origin
+        try {
+          const creds = JSON.parse(localStorage.getItem("ics_creds") || "null");
+          if (creds && creds.token) return String(creds.token).trim();
+        } catch (_) {}
+        return "";
+      }
+
+      function showToast(msg, type) {
+        toast.textContent = msg;
+        toast.className = "toast show " + (type || "info");
+      }
+
+      function clearToast() {
+        toast.className = "toast";
+        toast.textContent = "";
+      }
+
+      function apiHeaders(requireAuth) {
+        const h = { Accept: "application/vnd.github+json" };
+        const token = getToken();
+        if (token) h.Authorization = "Bearer " + token;
+        else if (requireAuth) throw new Error("请先点击右上角“设置 Token”填入 GitHub Token");
+        return h;
+      }
+
+      function formatTime(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        const pad = (n) => String(n).padStart(2, "0");
+        return (
+          pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+          pad(d.getHours()) + ":" + pad(d.getMinutes())
+        );
+      }
+
+      function formatDuration(startIso, endIso) {
+        if (!startIso) return "";
+        const start = new Date(startIso).getTime();
+        const end = endIso ? new Date(endIso).getTime() : Date.now();
+        const sec = Math.max(0, Math.floor((end - start) / 1000));
+        if (sec < 60) return sec + "秒";
+        const min = Math.floor(sec / 60);
+        const rem = sec % 60;
+        return rem ? min + "分" + rem + "秒" : min + "分";
+      }
+
+      function statusBadge(run) {
+        if (run.status === "queued" || run.status === "waiting" || run.status === "pending") {
+          return { text: "排队中", cls: "b-running", active: true };
+        }
+        if (run.status === "in_progress") {
+          return { text: "运行中", cls: "b-running", active: true };
+        }
+        if (run.conclusion === "success") return { text: "成功", cls: "b-success", active: false };
+        if (run.conclusion === "failure") return { text: "失败", cls: "b-fail", active: false };
+        if (run.conclusion === "cancelled") return { text: "已取消", cls: "b-other", active: false };
+        return { text: run.conclusion || run.status, cls: "b-other", active: false };
+      }
+
+      function eventLabel(ev) {
+        if (ev === "workflow_dispatch") return "手动";
+        if (ev === "schedule") return "定时";
+        return ev || "";
+      }
+
+      function syncHeader() {
+        const repo = getRepo();
+        repoTag.textContent = repo;
+        repoInput.value = repo;
+        actionsLink.href = "https://github.com/" + repo + "/actions/workflows/" + WORKFLOW_FILE;
+        const hasToken = !!getToken();
+        toggleSettingsBtn.textContent = hasToken ? "设置" : "设置 Token";
+      }
+
+      function stopPolling() {
+        if (pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      }
+
+      function startPolling(intervalMs) {
+        stopPolling();
+        pollTimer = setInterval(() => loadRuns(true), intervalMs);
+      }
+
+      async function cancelRun(runId, e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!confirm("确定取消这次运行吗？")) return;
+        try {
+          const repo = getRepo();
+          const res = await fetch(
+            "https://api.github.com/repos/" + repo + "/actions/runs/" + runId + "/cancel",
+            { method: "POST", headers: apiHeaders(true) }
+          );
+          if (res.status !== 202) {
+            const txt = await res.text();
+            throw new Error("取消失败 (" + res.status + "): " + txt);
+          }
+          showToast("已发送取消请求，稍后状态会更新。", "info");
+          setTimeout(() => loadRuns(true), 2000);
+        } catch (err) {
+          showToast(err.message, "err");
+        }
+      }
+
+      async function loadRuns(silent) {
+        if (!silent) {
+          refreshBtn.textContent = "刷新中...";
+        }
+        try {
+          const repo = getRepo();
+          const res = await fetch(
+            "https://api.github.com/repos/" + repo + "/actions/workflows/" + WORKFLOW_FILE + "/runs?per_page=6",
+            { headers: apiHeaders(false), cache: "no-store" }
+          );
+          if (!res.ok) {
+            throw new Error("读取运行记录失败 (" + res.status + ")");
+          }
+          const data = await res.json();
+          const runs = data.workflow_runs || [];
+          renderRuns(runs);
+
+          const hasActive = runs.some((r) => statusBadge(r).active);
+          if (hasActive) {
+            pollHint.textContent = "检测到有任务正在运行，页面每 10 秒自动刷新状态。";
+            if (!pollTimer) startPolling(10000);
+          } else {
+            stopPolling();
+            pollHint.textContent = "点击后将触发 main 分支的 iCourse Check，并自动追踪进度。";
+          }
+        } catch (err) {
+          if (!silent) {
+            runList.innerHTML = '<div class="empty">' + err.message + "</div>";
+          }
+        } finally {
+          refreshBtn.textContent = "刷新";
+        }
+      }
+
+      function renderRuns(runs) {
+        if (!runs.length) {
+          runList.innerHTML = '<div class="empty">暂无运行记录</div>';
+          return;
+        }
+        runList.innerHTML = "";
+        for (const run of runs) {
+          const badge = statusBadge(run);
+          const a = document.createElement("a");
+          a.className = "run-item";
+          a.href = run.html_url;
+          a.target = "_blank";
+          a.rel = "noopener";
+
+          const dur = badge.active
+            ? "已耗时 " + formatDuration(run.run_started_at || run.created_at, null)
+            : "耗时 " + formatDuration(run.run_started_at || run.created_at, run.updated_at);
+
+          a.innerHTML =
+            '<div class="run-main">' +
+              '<div class="run-top">#' + run.run_number + " · " + eventLabel(run.event) + "</div>" +
+              '<div class="run-meta">' + formatTime(run.created_at) + " · " + dur + "</div>" +
+            "</div>" +
+            '<span class="badge ' + badge.cls + '">' + badge.text + "</span>";
+
+          if (badge.active && getToken()) {
+            const btn = document.createElement("button");
+            btn.className = "cancel-btn";
+            btn.type = "button";
+            btn.textContent = "取消";
+            btn.addEventListener("click", (e) => cancelRun(run.id, e));
+            a.appendChild(btn);
+          }
+          runList.appendChild(a);
+        }
+      }
+
+      async function triggerWorkflow() {
+        clearToast();
+        if (!getToken()) {
+          settingsPanel.classList.add("open");
+          showToast("请先填入 GitHub Token 并保存。", "err");
+          tokenInput.focus();
+          return;
+        }
+        runBtn.disabled = true;
+        runBtnIcon.innerHTML = '<span class="spinner"></span>';
+        runBtnText.textContent = "正在触发...";
+        try {
+          const repo = getRepo();
+          const res = await fetch(
+            "https://api.github.com/repos/" + repo + "/actions/workflows/" + WORKFLOW_FILE + "/dispatches",
+            {
+              method: "POST",
+              headers: Object.assign({ "Content-Type": "application/json" }, apiHeaders(true)),
+              body: JSON.stringify({ ref: BRANCH }),
+            }
+          );
+          if (res.status === 204) {
+            showToast("已成功触发 iCourse Check！正在等待 GitHub 分配运行器...", "ok");
+            startPolling(5000);
+            setTimeout(() => loadRuns(true), 2500);
+          } else if (res.status === 401 || res.status === 403) {
+            throw new Error("Token 无效或权限不足 (" + res.status + ")，请确认已开启 Actions: Read and write 权限。");
+          } else {
+            const txt = await res.text();
+            throw new Error("触发失败 (" + res.status + "): " + txt);
+          }
+        } catch (err) {
+          showToast(err.message, "err");
+        } finally {
+          runBtn.disabled = false;
+          runBtnIcon.textContent = "▶";
+          runBtnText.textContent = "运行 iCourse Check";
+        }
+      }
+
+      toggleSettingsBtn.addEventListener("click", () => {
+        settingsPanel.classList.toggle("open");
+        if (settingsPanel.classList.contains("open")) {
+          tokenInput.value = localStorage.getItem(LS_TOKEN) || "";
+          repoInput.value = getRepo();
+        }
+      });
+
+      saveSettingsBtn.addEventListener("click", () => {
+        const tk = tokenInput.value.trim();
+        const rp = repoInput.value.trim();
+        if (tk) localStorage.setItem(LS_TOKEN, tk);
+        if (rp) localStorage.setItem(LS_REPO, rp);
+        syncHeader();
+        settingsPanel.classList.remove("open");
+        showToast("设置已保存到本机浏览器。", "ok");
+        loadRuns(false);
+      });
+
+      clearTokenBtn.addEventListener("click", () => {
+        localStorage.removeItem(LS_TOKEN);
+        tokenInput.value = "";
+        syncHeader();
+        showToast("已清除独立保存的 Token。", "info");
+      });
+
+      runBtn.addEventListener("click", triggerWorkflow);
+      refreshBtn.addEventListener("click", () => loadRuns(false));
+
+      syncHeader();
+      if (!getToken()) {
+        settingsPanel.classList.add("open");
+      }
+      loadRuns(false);
+    })();
+  </script>
+</body>
+</html>
