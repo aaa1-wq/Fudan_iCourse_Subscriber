@@ -100,6 +100,26 @@ def resolve_model_providers() -> list[dict]:
         }
         resolved.append(entry)
         by_name[p["name"]] = entry
+
+    # Optional runtime override via LLM_MODEL env var:
+    #   "" or "auto"          -> default priority order
+    #   "provider"            -> prioritize that provider
+    #   "provider:model_name" -> prioritize that provider & model (keeping others as fallback)
+    override = os.environ.get("LLM_MODEL", "").strip()
+    if override and override.lower() != "auto":
+        if ":" in override:
+            target_provider, target_model = override.split(":", 1)
+            target_provider = target_provider.strip()
+            target_model = target_model.strip()
+        else:
+            target_provider, target_model = override, ""
+        if target_provider in by_name:
+            chosen = by_name[target_provider]
+            if target_model:
+                chosen["models"] = [target_model] + [
+                    m for m in chosen["models"] if m != target_model
+                ]
+            resolved = [chosen] + [p for p in resolved if p["name"] != target_provider]
     return resolved
 
 

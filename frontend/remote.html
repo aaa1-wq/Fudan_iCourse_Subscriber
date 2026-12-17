@@ -220,7 +220,7 @@
       font-weight: 600;
       margin-bottom: 6px;
     }
-    input[type="password"], input[type="text"] {
+    input[type="password"], input[type="text"], select {
       width: 100%;
       padding: 12px;
       border-radius: 10px;
@@ -230,6 +230,14 @@
       font-size: 15px;
       outline: none;
       margin-bottom: 10px;
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%238e8e93' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 34px;
     }
     .btn-row {
       display: flex;
@@ -312,6 +320,13 @@
     </div>
 
     <div class="card">
+      <label for="modelSelect">优先使用模型</label>
+      <select id="modelSelect">
+        <option value="auto">自动默认（DeepSeek 优先，Gemini 兜底）</option>
+        <option value="modelscope:deepseek-ai/DeepSeek-V4-Pro-0813">DeepSeek-V4-Pro（ModelScope）</option>
+        <option value="gemini:gemini-2.5-flash">Gemini 2.5 Flash（需配 GEMINI_API_KEY）</option>
+        <option value="gemini:gemini-3-flash-preview">Gemini 3 Flash Preview（需配 GEMINI_API_KEY）</option>
+      </select>
       <button class="run-btn" id="runBtn" type="button">
         <span id="runBtnIcon">▶</span>
         <span id="runBtnText">运行 iCourse Check</span>
@@ -342,6 +357,7 @@
       const BRANCH = "main";
       const LS_TOKEN = "ics_remote_token";
       const LS_REPO = "ics_remote_repo";
+      const LS_MODEL = "ics_remote_model";
 
       const $ = (id) => document.getElementById(id);
       const repoTag = $("repoTag");
@@ -351,6 +367,7 @@
       const repoInput = $("repoInput");
       const saveSettingsBtn = $("saveSettingsBtn");
       const clearTokenBtn = $("clearTokenBtn");
+      const modelSelect = $("modelSelect");
       const runBtn = $("runBtn");
       const runBtnIcon = $("runBtnIcon");
       const runBtnText = $("runBtnText");
@@ -570,16 +587,18 @@
         runBtnText.textContent = "正在触发...";
         try {
           const repo = getRepo();
+          const selectedModel = modelSelect.value || "auto";
           const res = await fetch(
             "https://api.github.com/repos/" + repo + "/actions/workflows/" + WORKFLOW_FILE + "/dispatches",
             {
               method: "POST",
               headers: Object.assign({ "Content-Type": "application/json" }, apiHeaders(true)),
-              body: JSON.stringify({ ref: BRANCH }),
+              body: JSON.stringify({ ref: BRANCH, inputs: { model: selectedModel } }),
             }
           );
           if (res.status === 204) {
-            showToast("已成功触发 iCourse Check！正在等待 GitHub 分配运行器...", "ok");
+            const label = modelSelect.options[modelSelect.selectedIndex].text.split("（")[0];
+            showToast("已触发 iCourse Check（模型：" + label + "），正在等待分配运行器...", "ok");
             startPolling(5000);
             setTimeout(() => loadRuns(true), 2500);
           } else if (res.status === 401 || res.status === 403) {
@@ -621,6 +640,14 @@
         tokenInput.value = "";
         syncHeader();
         showToast("已清除独立保存的 Token。", "info");
+      });
+
+      const savedModel = localStorage.getItem(LS_MODEL);
+      if (savedModel && Array.from(modelSelect.options).some((o) => o.value === savedModel)) {
+        modelSelect.value = savedModel;
+      }
+      modelSelect.addEventListener("change", () => {
+        localStorage.setItem(LS_MODEL, modelSelect.value);
       });
 
       runBtn.addEventListener("click", triggerWorkflow);
