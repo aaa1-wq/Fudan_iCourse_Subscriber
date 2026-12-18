@@ -25,6 +25,7 @@
       --red: #ff3b30;
       --gray-pill: #e5e5ea;
       --input-bg: #f2f2f7;
+      --seg-bg: rgba(118, 118, 128, 0.14);
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -40,6 +41,7 @@
         --red: #ff453a;
         --gray-pill: #2c2c2e;
         --input-bg: #2c2c2e;
+        --seg-bg: rgba(118, 118, 128, 0.28);
       }
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -52,15 +54,15 @@
       -webkit-font-smoothing: antialiased;
     }
     .wrap {
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
-      padding: calc(16px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
     }
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .title-group h1 {
       margin: 0;
@@ -75,17 +77,44 @@
       word-break: break-all;
     }
     .icon-btn {
-      border: none;
+      border: 1px solid var(--border);
       background: var(--card);
       color: var(--blue);
       font-size: 14px;
       font-weight: 600;
       padding: 8px 12px;
       border-radius: 10px;
-      border: 1px solid var(--border);
       cursor: pointer;
     }
     .icon-btn:active { opacity: 0.7; }
+
+    /* iOS segmented control */
+    .seg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--seg-bg);
+      border-radius: 11px;
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .seg button.active {
+      background: var(--card);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
     .card {
       background: var(--card);
       border-radius: 16px;
@@ -142,6 +171,7 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 10px;
+      gap: 8px;
     }
     .section-head h2 {
       margin: 0;
@@ -247,7 +277,7 @@
       flex: 1;
       border: none;
       border-radius: 10px;
-      padding: 11px;
+      padding: 11px 10px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
@@ -258,12 +288,118 @@
       flex: 1;
       border: none;
       border-radius: 10px;
-      padding: 11px;
+      padding: 11px 10px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       background: var(--blue);
       color: #fff;
+    }
+    .btn-green-sm {
+      flex: 1;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-primary-sm:disabled, .btn-secondary:disabled, .btn-green-sm:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Transcript extraction UI */
+    .quick-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chip-btn:active { opacity: 0.7; }
+    .lecture-list {
+      max-height: 310px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .lec-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--input-bg);
+      cursor: pointer;
+      user-select: none;
+    }
+    .lec-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--blue);
+      flex-shrink: 0;
+      margin: 0;
+    }
+    .lec-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .lec-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .lec-sub {
+      font-size: 12px;
+      color: var(--sub);
+      margin-top: 2px;
+    }
+    .opt-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--input-bg);
+    }
+    .opt-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      margin: 0;
+      cursor: pointer;
+    }
+    .opt-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--blue);
+      margin: 0;
+    }
+    .stats-bar {
+      font-size: 12px;
+      color: var(--sub);
+      margin-bottom: 10px;
+      text-align: center;
     }
     .spinner {
       width: 16px;
@@ -301,7 +437,7 @@
         <h1>iCourse 遥控</h1>
         <div class="repo-tag" id="repoTag">aaa1-wq/Fudan_iCourse_Subscriber</div>
       </div>
-      <button class="icon-btn" id="toggleSettingsBtn" type="button">设置 Token</button>
+      <button class="icon-btn" id="toggleSettingsBtn" type="button">设置</button>
     </header>
 
     <div class="card settings-panel" id="settingsPanel">
@@ -309,39 +445,105 @@
       <input id="tokenInput" type="password" placeholder="粘贴 ghp_ 或 github_pat_ 开头的 Token" autocomplete="off" />
       <label for="repoInput">仓库（owner/repo）</label>
       <input id="repoInput" type="text" placeholder="aaa1-wq/Fudan_iCourse_Subscriber" autocomplete="off" />
+      <label for="stuidInput">学号 STUID（仅用于本地解密课程转录）</label>
+      <input id="stuidInput" type="text" placeholder="若已在课程主页登录可留空自动复用" autocomplete="off" />
+      <label for="uispswInput">UIS 密码（仅存本机浏览器，用于本地解密）</label>
+      <input id="uispswInput" type="password" placeholder="若已在课程主页登录可留空自动复用" autocomplete="off" />
       <div class="btn-row">
-        <button class="btn-primary-sm" id="saveSettingsBtn" type="button">保存</button>
-        <button class="btn-secondary" id="clearTokenBtn" type="button">清除 Token</button>
+        <button class="btn-primary-sm" id="saveSettingsBtn" type="button">保存设置</button>
+        <button class="btn-secondary" id="clearTokenBtn" type="button">清除本页凭据</button>
       </div>
       <div class="hint" style="text-align:left; margin-top:10px;">
-        Token 仅保存在当前手机浏览器本地，不会上传到任何第三方服务器。<br />
-        权限要求：Fine-grained PAT 开启 <b>Actions: Read and write</b>（或 Classic PAT 勾选 <b>workflow</b>）。
+        所有凭据仅保存在当前手机浏览器本地，绝不上传第三方。<br />
+        触发 Actions 需要 Fine-grained PAT 开启 <b>Actions: Read and write</b>；提取转录需同时有 <b>Contents: Read</b>（公开仓库可免）。
       </div>
     </div>
 
-    <div class="card">
-      <label for="modelSelect">优先使用模型</label>
-      <select id="modelSelect">
-        <option value="auto">自动默认（DeepSeek 优先，Gemini 兜底）</option>
-        <option value="modelscope:deepseek-ai/DeepSeek-V4-Pro-0813">DeepSeek-V4-Pro（ModelScope）</option>
-        <option value="gemini:gemini-2.5-flash">Gemini 2.5 Flash（需配 GEMINI_API_KEY）</option>
-        <option value="gemini:gemini-3-flash-preview">Gemini 3 Flash Preview（需配 GEMINI_API_KEY）</option>
-      </select>
-      <button class="run-btn" id="runBtn" type="button">
-        <span id="runBtnIcon">▶</span>
-        <span id="runBtnText">运行 iCourse Check</span>
-      </button>
-      <div class="toast" id="toast"></div>
-      <div class="hint" id="pollHint">点击后将触发 main 分支的 iCourse Check，并自动追踪进度。</div>
+    <div class="seg" role="tablist">
+      <button id="tabRunBtn" class="active" type="button">运行控制</button>
+      <button id="tabExportBtn" type="button">提取转录</button>
     </div>
 
-    <div class="card">
-      <div class="section-head">
-        <h2>最近运行记录</h2>
-        <button class="link-btn" id="refreshBtn" type="button">刷新</button>
+    <!-- TAB 1: ACTIONS REMOTE CONTROL -->
+    <div id="paneRun" class="tab-pane active">
+      <div class="card">
+        <label for="modelSelect">优先使用模型</label>
+        <select id="modelSelect">
+          <option value="auto">自动默认（DeepSeek 优先，Gemini 兜底）</option>
+          <option value="modelscope:deepseek-ai/DeepSeek-V4-Pro-0813">DeepSeek-V4-Pro（ModelScope）</option>
+          <option value="gemini:gemini-2.5-flash">Gemini 2.5 Flash（需配 GEMINI_API_KEY）</option>
+          <option value="gemini:gemini-3-flash-preview">Gemini 3 Flash Preview（需配 GEMINI_API_KEY）</option>
+        </select>
+        <button class="run-btn" id="runBtn" type="button">
+          <span id="runBtnIcon">▶</span>
+          <span id="runBtnText">运行 iCourse Check</span>
+        </button>
+        <div class="toast" id="toast"></div>
+        <div class="hint" id="pollHint">点击后将触发 main 分支的 iCourse Check，并自动追踪进度。</div>
       </div>
-      <div class="run-list" id="runList">
-        <div class="empty">正在加载运行记录...</div>
+
+      <div class="card">
+        <div class="section-head">
+          <h2>最近运行记录</h2>
+          <button class="link-btn" id="refreshBtn" type="button">刷新</button>
+        </div>
+        <div class="run-list" id="runList">
+          <div class="empty">正在加载运行记录...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: SELECTIVE TRANSCRIPT EXTRACTOR -->
+    <div id="paneExport" class="tab-pane">
+      <div class="card">
+        <div class="section-head">
+          <h2>选择课程与课次</h2>
+          <button class="link-btn" id="reloadDbBtn" type="button">重新拉取数据</button>
+        </div>
+
+        <div class="toast" id="exportToast"></div>
+
+        <div id="dbNotLoaded">
+          <button class="run-btn" id="loadDbBtn" type="button">
+            <span id="loadDbIcon">⬇</span>
+            <span id="loadDbText">加载并解密课程转录库</span>
+          </button>
+          <div class="hint">复用课程主页本地缓存（秒开）或从 data 分支拉取加密分片并在手机本地解密。</div>
+        </div>
+
+        <div id="dbLoadedArea" style="display:none;">
+          <label for="courseSelect">选择课程</label>
+          <select id="courseSelect"></select>
+
+          <div class="quick-bar">
+            <button class="chip-btn" id="selRecent3Btn" type="button">最近 3 节</button>
+            <button class="chip-btn" id="selLatest1Btn" type="button">最新 1 节</button>
+            <button class="chip-btn" id="selAllBtn" type="button">全选</button>
+            <button class="chip-btn" id="selNoneBtn" type="button">清空</button>
+          </div>
+
+          <div class="lecture-list" id="lectureList"></div>
+
+          <div class="opt-row">
+            <label class="opt-item">
+              <input type="checkbox" id="optTranscript" checked /> 完整语音转录
+            </label>
+            <label class="opt-item">
+              <input type="checkbox" id="optPpt" checked /> PPT OCR
+            </label>
+            <label class="opt-item">
+              <input type="checkbox" id="optSummary" /> AI 摘要
+            </label>
+          </div>
+
+          <div class="stats-bar" id="exportStats">请选择至少 1 节课次</div>
+
+          <div class="btn-row">
+            <button class="btn-primary-sm" id="dlMdBtn" type="button" disabled>保存 .md</button>
+            <button class="btn-secondary" id="dlTxtBtn" type="button" disabled>保存 .txt</button>
+            <button class="btn-green-sm" id="copyBtn" type="button" disabled>复制全文</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -351,6 +553,13 @@
     </div>
   </div>
 
+  <!-- Shared decryption & SQLite modules (reused from main frontend) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.12.0/sql-wasm.js"></script>
+  <script src="js/crypto.js"></script>
+  <script src="js/github.js"></script>
+  <script src="js/schema.js"></script>
+  <script src="js/db.js"></script>
+
   <script>
     (function () {
       const WORKFLOW_FILE = "check.yml";
@@ -358,6 +567,9 @@
       const LS_TOKEN = "ics_remote_token";
       const LS_REPO = "ics_remote_repo";
       const LS_MODEL = "ics_remote_model";
+      const LS_STUID = "ics_remote_stuid";
+      const LS_UISPSW = "ics_remote_uispsw";
+      const IDB_NAME = "ics_cache_v2";
 
       const $ = (id) => document.getElementById(id);
       const repoTag = $("repoTag");
@@ -365,6 +577,8 @@
       const toggleSettingsBtn = $("toggleSettingsBtn");
       const tokenInput = $("tokenInput");
       const repoInput = $("repoInput");
+      const stuidInput = $("stuidInput");
+      const uispswInput = $("uispswInput");
       const saveSettingsBtn = $("saveSettingsBtn");
       const clearTokenBtn = $("clearTokenBtn");
       const modelSelect = $("modelSelect");
@@ -377,7 +591,35 @@
       const refreshBtn = $("refreshBtn");
       const actionsLink = $("actionsLink");
 
+      // Tab controls
+      const tabRunBtn = $("tabRunBtn");
+      const tabExportBtn = $("tabExportBtn");
+      const paneRun = $("paneRun");
+      const paneExport = $("paneExport");
+
+      // Export controls
+      const exportToast = $("exportToast");
+      const dbNotLoaded = $("dbNotLoaded");
+      const dbLoadedArea = $("dbLoadedArea");
+      const loadDbBtn = $("loadDbBtn");
+      const loadDbIcon = $("loadDbIcon");
+      const loadDbText = $("loadDbText");
+      const reloadDbBtn = $("reloadDbBtn");
+      const courseSelect = $("courseSelect");
+      const lectureList = $("lectureList");
+      const optTranscript = $("optTranscript");
+      const optPpt = $("optPpt");
+      const optSummary = $("optSummary");
+      const exportStats = $("exportStats");
+      const dlMdBtn = $("dlMdBtn");
+      const dlTxtBtn = $("dlTxtBtn");
+      const copyBtn = $("copyBtn");
+
       let pollTimer = null;
+      let dbReady = false;
+      let dbLoading = false;
+      let coursesCache = [];
+      let currentLectures = [];
 
       function detectDefaultRepo() {
         const host = location.hostname;
@@ -392,32 +634,43 @@
         return (localStorage.getItem(LS_REPO) || detectDefaultRepo()).trim();
       }
 
+      function getMainCreds() {
+        try {
+          return JSON.parse(localStorage.getItem("ics_creds") || "null") || {};
+        } catch (_) {
+          return {};
+        }
+      }
+
       function getToken() {
         const dedicated = (localStorage.getItem(LS_TOKEN) || "").trim();
         if (dedicated) return dedicated;
-        // Reuse token saved by main frontend if on the same origin
-        try {
-          const creds = JSON.parse(localStorage.getItem("ics_creds") || "null");
-          if (creds && creds.token) return String(creds.token).trim();
-        } catch (_) {}
-        return "";
+        const main = getMainCreds();
+        return main.token ? String(main.token).trim() : "";
       }
 
-      function showToast(msg, type) {
-        toast.textContent = msg;
-        toast.className = "toast show " + (type || "info");
+      function getDecryptCreds() {
+        const main = getMainCreds();
+        const stuid = (localStorage.getItem(LS_STUID) || main.stuid || "").trim();
+        const uispsw = (localStorage.getItem(LS_UISPSW) || main.uispsw || "").trim();
+        return { stuid, uispsw, dashscopeKey: main.dashscopeKey || "", smtpPsw: main.smtpPsw || "" };
       }
 
-      function clearToast() {
-        toast.className = "toast";
-        toast.textContent = "";
+      function showBoxToast(el, msg, type) {
+        el.textContent = msg;
+        el.className = "toast show " + (type || "info");
+      }
+
+      function clearBoxToast(el) {
+        el.className = "toast";
+        el.textContent = "";
       }
 
       function apiHeaders(requireAuth) {
         const h = { Accept: "application/vnd.github+json" };
         const token = getToken();
         if (token) h.Authorization = "Bearer " + token;
-        else if (requireAuth) throw new Error("请先点击右上角“设置 Token”填入 GitHub Token");
+        else if (requireAuth) throw new Error("请先点击右上角“设置”填入 GitHub Token");
         return h;
       }
 
@@ -425,10 +678,8 @@
         if (!iso) return "";
         const d = new Date(iso);
         const pad = (n) => String(n).padStart(2, "0");
-        return (
-          pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
-          pad(d.getHours()) + ":" + pad(d.getMinutes())
-        );
+        return pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+               pad(d.getHours()) + ":" + pad(d.getMinutes());
       }
 
       function formatDuration(startIso, endIso) {
@@ -442,13 +693,18 @@
         return rem ? min + "分" + rem + "秒" : min + "分";
       }
 
+      function formatMMSS(sec) {
+        const s = Math.max(0, parseInt(sec || 0, 10));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+      }
+
       function statusBadge(run) {
         if (run.status === "queued" || run.status === "waiting" || run.status === "pending") {
           return { text: "排队中", cls: "b-running", active: true };
         }
-        if (run.status === "in_progress") {
-          return { text: "运行中", cls: "b-running", active: true };
-        }
+        if (run.status === "in_progress") return { text: "运行中", cls: "b-running", active: true };
         if (run.conclusion === "success") return { text: "成功", cls: "b-success", active: false };
         if (run.conclusion === "failure") return { text: "失败", cls: "b-fail", active: false };
         if (run.conclusion === "cancelled") return { text: "已取消", cls: "b-other", active: false };
@@ -466,8 +722,7 @@
         repoTag.textContent = repo;
         repoInput.value = repo;
         actionsLink.href = "https://github.com/" + repo + "/actions/workflows/" + WORKFLOW_FILE;
-        const hasToken = !!getToken();
-        toggleSettingsBtn.textContent = hasToken ? "设置" : "设置 Token";
+        toggleSettingsBtn.textContent = getToken() ? "设置" : "设置 Token";
       }
 
       function stopPolling() {
@@ -496,26 +751,22 @@
             const txt = await res.text();
             throw new Error("取消失败 (" + res.status + "): " + txt);
           }
-          showToast("已发送取消请求，稍后状态会更新。", "info");
+          showBoxToast(toast, "已发送取消请求，稍后状态会更新。", "info");
           setTimeout(() => loadRuns(true), 2000);
         } catch (err) {
-          showToast(err.message, "err");
+          showBoxToast(toast, err.message, "err");
         }
       }
 
       async function loadRuns(silent) {
-        if (!silent) {
-          refreshBtn.textContent = "刷新中...";
-        }
+        if (!silent) refreshBtn.textContent = "刷新中...";
         try {
           const repo = getRepo();
           const res = await fetch(
             "https://api.github.com/repos/" + repo + "/actions/workflows/" + WORKFLOW_FILE + "/runs?per_page=6",
             { headers: apiHeaders(false), cache: "no-store" }
           );
-          if (!res.ok) {
-            throw new Error("读取运行记录失败 (" + res.status + ")");
-          }
+          if (!res.ok) throw new Error("读取运行记录失败 (" + res.status + ")");
           const data = await res.json();
           const runs = data.workflow_runs || [];
           renderRuns(runs);
@@ -529,9 +780,7 @@
             pollHint.textContent = "点击后将触发 main 分支的 iCourse Check，并自动追踪进度。";
           }
         } catch (err) {
-          if (!silent) {
-            runList.innerHTML = '<div class="empty">' + err.message + "</div>";
-          }
+          if (!silent) runList.innerHTML = '<div class="empty">' + err.message + "</div>";
         } finally {
           refreshBtn.textContent = "刷新";
         }
@@ -575,10 +824,10 @@
       }
 
       async function triggerWorkflow() {
-        clearToast();
+        clearBoxToast(toast);
         if (!getToken()) {
           settingsPanel.classList.add("open");
-          showToast("请先填入 GitHub Token 并保存。", "err");
+          showBoxToast(toast, "请先填入 GitHub Token 并保存。", "err");
           tokenInput.focus();
           return;
         }
@@ -598,7 +847,7 @@
           );
           if (res.status === 204) {
             const label = modelSelect.options[modelSelect.selectedIndex].text.split("（")[0];
-            showToast("已触发 iCourse Check（模型：" + label + "），正在等待分配运行器...", "ok");
+            showBoxToast(toast, "已触发 iCourse Check（模型：" + label + "），正在等待分配运行器...", "ok");
             startPolling(5000);
             setTimeout(() => loadRuns(true), 2500);
           } else if (res.status === 401 || res.status === 403) {
@@ -608,7 +857,7 @@
             throw new Error("触发失败 (" + res.status + "): " + txt);
           }
         } catch (err) {
-          showToast(err.message, "err");
+          showBoxToast(toast, err.message, "err");
         } finally {
           runBtn.disabled = false;
           runBtnIcon.textContent = "▶";
@@ -616,47 +865,435 @@
         }
       }
 
+      /* ── IndexedDB & Gzip helpers (shared with main frontend) ── */
+      let idbPromise = null;
+      function idbOpen() {
+        if (idbPromise) return idbPromise;
+        idbPromise = new Promise((resolve, reject) => {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => req.result.createObjectStore("blobs");
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => { idbPromise = null; reject(req.error); };
+        });
+        return idbPromise;
+      }
+      async function idbGet(key) {
+        try {
+          const db = await idbOpen();
+          return await new Promise((resolve) => {
+            const req = db.transaction("blobs", "readonly").objectStore("blobs").get(key);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) {
+          return null;
+        }
+      }
+      async function idbPut(key, value) {
+        try {
+          const db = await idbOpen();
+          await new Promise((resolve) => {
+            const tx = db.transaction("blobs", "readwrite");
+            tx.objectStore("blobs").put(value, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function gunzip(bytes) {
+        const ds = new DecompressionStream("gzip");
+        const writer = ds.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        const chunks = [];
+        const reader = ds.readable.getReader();
+        while (true) {
+          const r = await reader.read();
+          if (r.done) break;
+          chunks.push(r.value);
+        }
+        const total = chunks.reduce((s, c) => s + c.length, 0);
+        const out = new Uint8Array(total);
+        let off = 0;
+        for (const c of chunks) { out.set(c, off); off += c.length; }
+        return out;
+      }
+
+      /* ── Load & Decrypt Database from data branch ── */
+      async function loadDatabase(forceReload) {
+        if (dbLoading) return;
+        clearBoxToast(exportToast);
+
+        const token = getToken();
+        const creds = getDecryptCreds();
+        if (!token) {
+          settingsPanel.classList.add("open");
+          showBoxToast(exportToast, "请先在右上角“设置”填入 GitHub Token。", "err");
+          return;
+        }
+        if (!creds.stuid || !creds.uispsw) {
+          settingsPanel.classList.add("open");
+          showBoxToast(exportToast, "解密课程库需要学号 (STUID) 和 UIS 密码，请先在右上角“设置”中填写并保存（仅存本机浏览器）。", "err");
+          return;
+        }
+
+        const [owner, repo] = getRepo().split("/");
+        if (!owner || !repo) {
+          showBoxToast(exportToast, "仓库格式应为 owner/repo。", "err");
+          return;
+        }
+
+        dbLoading = true;
+        loadDbBtn.disabled = true;
+        loadDbIcon.innerHTML = '<span class="spinner"></span>';
+        loadDbText.textContent = "正在连接 data 分支...";
+        reloadDbBtn.textContent = "拉取中...";
+
+        try {
+          const manifest = await ICS.github.fetchShardManifest(owner, repo, "data", token);
+          const mergedKey = "merged:" + manifest.commitSha;
+          const cachedMerged = forceReload ? null : await idbGet(mergedKey);
+
+          if (cachedMerged) {
+            loadDbText.textContent = "命中本地缓存，正在打开...";
+            await ICS.db.initDB(cachedMerged);
+          } else if (manifest.format === "sharded") {
+            const password = await ICS.crypto.buildPasswordV2(creds);
+            loadDbText.textContent = "正在解密分片索引...";
+            const idxEnc = await ICS.github.fetchBlobBytes(owner, repo, manifest.index.sha, token);
+            const idxBytes = await ICS.crypto.decrypt(idxEnc, password, ICS.crypto.NEW_ITERATIONS);
+            if (!ICS.crypto.isJsonObj(idxBytes)) {
+              throw new Error("索引解密失败，请检查学号和 UIS 密码是否正确。");
+            }
+            const index = JSON.parse(new TextDecoder().decode(idxBytes));
+            await ICS.db.initEmpty();
+            const shards = index.shards || [];
+            for (let i = 0; i < shards.length; i++) {
+              const sMeta = shards[i];
+              const entry = manifest.shards.find((s) => s.name === sMeta.name);
+              if (!entry) continue;
+              const cacheKey = "shard:" + entry.sha;
+              let shardBytes = forceReload ? null : await idbGet(cacheKey);
+              if (!shardBytes) {
+                loadDbText.textContent = "解密分片 (" + (i + 1) + "/" + shards.length + ")...";
+                const enc = await ICS.github.fetchBlobBytes(owner, repo, entry.sha, token);
+                const gz = await ICS.crypto.decrypt(enc, password, ICS.crypto.NEW_ITERATIONS);
+                if (!ICS.crypto.isGzip(gz)) {
+                  throw new Error("分片解密失败，请检查学号和 UIS 密码是否正确。");
+                }
+                shardBytes = await gunzip(gz);
+                await idbPut(cacheKey, shardBytes);
+              }
+              await ICS.db.attachShard(shardBytes);
+            }
+            try { await idbPut(mergedKey, ICS.db.exportDB()); } catch (_) {}
+          } else {
+            loadDbText.textContent = "正在解密单文件数据库...";
+            const enc = await ICS.github.fetchBlobBytes(owner, repo, manifest.legacy.sha, token);
+            const validator = manifest.legacy.compressed ? ICS.crypto.isGzip : ICS.crypto.isSqlite;
+            const res = await ICS.crypto.decryptWithFallback(enc, creds, validator);
+            const raw = manifest.legacy.compressed ? await gunzip(res.data) : res.data;
+            await ICS.db.initDB(raw);
+          }
+
+          dbReady = true;
+          populateCourses();
+          dbNotLoaded.style.display = "none";
+          dbLoadedArea.style.display = "block";
+          showBoxToast(exportToast, "课程转录库加载成功！勾选课次后即可保存或复制。", "ok");
+        } catch (err) {
+          showBoxToast(exportToast, "加载失败：" + err.message, "err");
+        } finally {
+          dbLoading = false;
+          loadDbBtn.disabled = false;
+          loadDbIcon.textContent = "⬇";
+          loadDbText.textContent = "加载并解密课程转录库";
+          reloadDbBtn.textContent = "重新拉取数据";
+        }
+      }
+
+      function populateCourses() {
+        coursesCache = ICS.db.getCourses() || [];
+        courseSelect.innerHTML = "";
+        if (!coursesCache.length) {
+          lectureList.innerHTML = '<div class="empty">数据库中暂无课程数据</div>';
+          updateExportStats();
+          return;
+        }
+        for (const c of coursesCache) {
+          const opt = document.createElement("option");
+          opt.value = c.course_id;
+          const cnt = c.lecture_count != null ? "（" + c.lecture_count + "节）" : "";
+          opt.textContent = (c.title || c.course_id) + cnt;
+          courseSelect.appendChild(opt);
+        }
+        renderLecturesForCourse(courseSelect.value);
+      }
+
+      function lecStateLabel(state) {
+        if (state === "ready") return "已生成";
+        if (state === "processing") return "已转录";
+        if (state === "skipped") return "无音频/仅PPT";
+        if (state === "novideo") return "暂无录屏";
+        if (state === "failed") return "失败";
+        return "待处理";
+      }
+
+      function renderLecturesForCourse(courseId) {
+        currentLectures = ICS.db.getLectures(courseId) || [];
+        // Show newest lectures on top for fast mobile selection
+        const displayList = currentLectures.slice().reverse();
+        lectureList.innerHTML = "";
+        if (!displayList.length) {
+          lectureList.innerHTML = '<div class="empty">该课程暂无课次记录</div>';
+          updateExportStats();
+          return;
+        }
+        for (let i = 0; i < displayList.length; i++) {
+          const lec = displayList[i];
+          const row = document.createElement("label");
+          row.className = "lec-row";
+          const checked = i === 0 ? " checked" : "";
+          row.innerHTML =
+            '<input type="checkbox" data-sub-id="' + String(lec.sub_id).replace(/"/g, "&quot;") + '"' + checked + " />" +
+            '<div class="lec-info">' +
+              '<div class="lec-title">' + escapeHtml(lec.sub_title || ("课次 " + lec.sub_id)) + "</div>" +
+              '<div class="lec-sub">' + lecStateLabel(lec.state) + (lec.date ? " · " + escapeHtml(lec.date) : "") + "</div>" +
+            "</div>";
+          row.querySelector("input").addEventListener("change", updateExportStats);
+          lectureList.appendChild(row);
+        }
+        updateExportStats();
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/[&<>"']/g, (ch) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[ch]));
+      }
+
+      function getSelectedSubIds() {
+        const boxes = Array.from(lectureList.querySelectorAll('input[type="checkbox"]:checked'));
+        // Preserve chronological order (oldest -> newest) when exporting
+        const selectedSet = new Set(boxes.map((b) => b.getAttribute("data-sub-id")));
+        return currentLectures
+          .filter((l) => selectedSet.has(String(l.sub_id)))
+          .map((l) => String(l.sub_id));
+      }
+
+      function buildExportContent(format) {
+        const subIds = getSelectedSubIds();
+        const incTranscript = optTranscript.checked;
+        const incPpt = optPpt.checked;
+        const incSummary = optSummary.checked;
+
+        const course = coursesCache.find((c) => String(c.course_id) === String(courseSelect.value));
+        const courseTitle = (course && course.title) || "课程转录";
+        const isMd = format === "md";
+
+        const blocks = [];
+        if (isMd) {
+          blocks.push("# " + courseTitle);
+          blocks.push("> 导出课次数：" + subIds.length + " 节 | 导出时间：" + new Date().toLocaleString("zh-CN"));
+        } else {
+          blocks.push("课程：" + courseTitle);
+          blocks.push("导出课次数：" + subIds.length + " 节 | 导出时间：" + new Date().toLocaleString("zh-CN"));
+          blocks.push("========================================");
+        }
+
+        for (const subId of subIds) {
+          const lec = ICS.db.getLecture(subId);
+          if (!lec) continue;
+          const title = lec.sub_title || ("课次 " + subId);
+          blocks.push(isMd ? "\n---\n\n## " + title : "\n\n================ " + title + " ================\n");
+
+          if (incSummary && lec.summary && lec.summary.trim()) {
+            blocks.push(isMd ? "### AI 摘要\n\n" + lec.summary.trim() : "[AI 摘要]\n" + lec.summary.trim());
+          }
+          if (incPpt) {
+            const pages = ICS.db.getPptPages(subId) || [];
+            if (pages.length) {
+              const pptLines = pages.map((p) => {
+                const ts = "[" + formatMMSS(p.created_sec) + "]";
+                return isMd ? "- **" + ts + "** " + p.text.trim() : ts + " " + p.text.trim();
+              });
+              blocks.push(isMd ? "\n### PPT OCR 文本\n\n" + pptLines.join("\n") : "\n[PPT OCR 文本]\n" + pptLines.join("\n"));
+            }
+          }
+          if (incTranscript) {
+            const tr = (lec.transcript || "").trim();
+            if (tr) {
+              blocks.push(isMd ? "\n### 完整语音转录\n\n" + tr : "\n[完整语音转录]\n" + tr);
+            } else {
+              blocks.push(isMd ? "\n### 完整语音转录\n\n*(本节课暂无语音转录文本)*" : "\n[完整语音转录]\n(本节课暂无语音转录文本)");
+            }
+          }
+        }
+        return {
+          text: blocks.join("\n"),
+          courseTitle,
+          count: subIds.length,
+        };
+      }
+
+      function updateExportStats() {
+        const subIds = getSelectedSubIds();
+        const anyOpt = optTranscript.checked || optPpt.checked || optSummary.checked;
+        const enabled = subIds.length > 0 && anyOpt;
+        dlMdBtn.disabled = !enabled;
+        dlTxtBtn.disabled = !enabled;
+        copyBtn.disabled = !enabled;
+
+        if (!subIds.length) {
+          exportStats.textContent = "请选择至少 1 节课次";
+          return;
+        }
+        if (!anyOpt) {
+          exportStats.textContent = "请至少勾选一项导出内容";
+          return;
+        }
+        const preview = buildExportContent("md");
+        const chars = preview.text.length;
+        exportStats.textContent = "已选 " + subIds.length + " 节 · 约 " + chars.toLocaleString() + " 字";
+      }
+
+      function safeFilename(name) {
+        return String(name || "icourse").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 40);
+      }
+
+      function downloadFile(ext) {
+        clearBoxToast(exportToast);
+        const { text, courseTitle, count } = buildExportContent(ext);
+        const filename = safeFilename(courseTitle) + "_" + count + "节." + ext;
+        const mime = ext === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8";
+        const blob = new Blob([text], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showBoxToast(exportToast, "已生成 " + filename + "（约 " + text.length.toLocaleString() + " 字），请在 Safari 下载列表查看。", "ok");
+      }
+
+      async function copyExportText() {
+        clearBoxToast(exportToast);
+        const { text, count } = buildExportContent("md");
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            ta.remove();
+          }
+          showBoxToast(exportToast, "已复制 " + count + " 节课内容（约 " + text.length.toLocaleString() + " 字），可直接粘贴发送。", "ok");
+        } catch (err) {
+          showBoxToast(exportToast, "复制失败：" + err.message + "，请改用“保存 .md”按钮。", "err");
+        }
+      }
+
+      function switchTab(tab) {
+        const isRun = tab === "run";
+        tabRunBtn.classList.toggle("active", isRun);
+        tabExportBtn.classList.toggle("active", !isRun);
+        paneRun.classList.toggle("active", isRun);
+        paneExport.classList.toggle("active", !isRun);
+        if (!isRun && !dbReady && !dbLoading) {
+          const creds = getDecryptCreds();
+          if (getToken() && creds.stuid && creds.uispsw) {
+            loadDatabase(false);
+          }
+        }
+      }
+
+      /* ── Event listeners ── */
+      tabRunBtn.addEventListener("click", () => switchTab("run"));
+      tabExportBtn.addEventListener("click", () => switchTab("export"));
+
       toggleSettingsBtn.addEventListener("click", () => {
         settingsPanel.classList.toggle("open");
         if (settingsPanel.classList.contains("open")) {
           tokenInput.value = localStorage.getItem(LS_TOKEN) || "";
           repoInput.value = getRepo();
+          stuidInput.value = localStorage.getItem(LS_STUID) || "";
+          uispswInput.value = localStorage.getItem(LS_UISPSW) || "";
         }
       });
 
       saveSettingsBtn.addEventListener("click", () => {
         const tk = tokenInput.value.trim();
         const rp = repoInput.value.trim();
+        const sid = stuidInput.value.trim();
+        const psw = uispswInput.value.trim();
         if (tk) localStorage.setItem(LS_TOKEN, tk);
         if (rp) localStorage.setItem(LS_REPO, rp);
+        if (sid) localStorage.setItem(LS_STUID, sid);
+        if (psw) localStorage.setItem(LS_UISPSW, psw);
         syncHeader();
         settingsPanel.classList.remove("open");
-        showToast("设置已保存到本机浏览器。", "ok");
+        showBoxToast(toast, "设置已保存到本机浏览器。", "ok");
         loadRuns(false);
       });
 
       clearTokenBtn.addEventListener("click", () => {
         localStorage.removeItem(LS_TOKEN);
+        localStorage.removeItem(LS_STUID);
+        localStorage.removeItem(LS_UISPSW);
         tokenInput.value = "";
+        stuidInput.value = "";
+        uispswInput.value = "";
         syncHeader();
-        showToast("已清除独立保存的 Token。", "info");
+        showBoxToast(toast, "已清除本页独立保存的凭据。", "info");
       });
 
       const savedModel = localStorage.getItem(LS_MODEL);
       if (savedModel && Array.from(modelSelect.options).some((o) => o.value === savedModel)) {
         modelSelect.value = savedModel;
       }
-      modelSelect.addEventListener("change", () => {
-        localStorage.setItem(LS_MODEL, modelSelect.value);
-      });
+      modelSelect.addEventListener("change", () => localStorage.setItem(LS_MODEL, modelSelect.value));
 
       runBtn.addEventListener("click", triggerWorkflow);
       refreshBtn.addEventListener("click", () => loadRuns(false));
 
+      loadDbBtn.addEventListener("click", () => loadDatabase(false));
+      reloadDbBtn.addEventListener("click", () => loadDatabase(true));
+      courseSelect.addEventListener("change", () => renderLecturesForCourse(courseSelect.value));
+
+      $("selAllBtn").addEventListener("click", () => {
+        lectureList.querySelectorAll('input[type="checkbox"]').forEach((b) => (b.checked = true));
+        updateExportStats();
+      });
+      $("selNoneBtn").addEventListener("click", () => {
+        lectureList.querySelectorAll('input[type="checkbox"]').forEach((b) => (b.checked = false));
+        updateExportStats();
+      });
+      $("selLatest1Btn").addEventListener("click", () => {
+        lectureList.querySelectorAll('input[type="checkbox"]').forEach((b, i) => (b.checked = i === 0));
+        updateExportStats();
+      });
+      $("selRecent3Btn").addEventListener("click", () => {
+        lectureList.querySelectorAll('input[type="checkbox"]').forEach((b, i) => (b.checked = i < 3));
+        updateExportStats();
+      });
+
+      optTranscript.addEventListener("change", updateExportStats);
+      optPpt.addEventListener("change", updateExportStats);
+      optSummary.addEventListener("change", updateExportStats);
+      dlMdBtn.addEventListener("click", () => downloadFile("md"));
+      dlTxtBtn.addEventListener("click", () => downloadFile("txt"));
+      copyBtn.addEventListener("click", copyExportText);
+
       syncHeader();
-      if (!getToken()) {
-        settingsPanel.classList.add("open");
-      }
+      if (!getToken()) settingsPanel.classList.add("open");
       loadRuns(false);
     })();
   </script>
