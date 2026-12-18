@@ -9,10 +9,12 @@ Usage via environment variables:
   FRAMES_DIR         Optional. Output root directory (default: data/frames).
 """
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import os
 import re
 import subprocess
 import sys
+import threading
 import time
 
 # Ensure project root is importable when invoked as `python scripts/extract_frames.py`
@@ -96,28 +98,31 @@ def main() -> int:
         print("No target lectures found.")
         return 0
 
-    total_frames = 0
-    for lec in targets:
+    max_workers = max(1, min(4, int(os.environ.get("MAX_WORKERS", "2") or "2")))
+    client_lock = threading.Lock()
+
+    def process_one(lec: dict) -> int:
         sub_id = str(lec["sub_id"])
         sub_title = lec.get("sub_title") or f"sub_{sub_id}"
-        print(f"\n[Extract] {sub_title} (sub_id={sub_id})...")
+        print(f"\n[Extract] {sub_title} (sub_id={sub_id})...", flush=True)
 
-        if not client.check_alive():
-            client.vpn = login_with_retry()
-            client._userinfo = None
+        with client_lock:
+            if not client.check_alive():
+                client.vpn = login_with_retry()
+                client._userinfo = None
+            url = client.get_video_url(course_id, sub_id)
+            if not url:
+                print(f"  [SKIP] No video URL available for {sub_id}", flush=True)
+                return 0
+            vpn_url, headers = client.get_stream_params(url)
 
-        url = client.get_video_url(course_id, sub_id)
-        if not url:
-            print(f"  [SKIP] No video URL available for {sub_id}")
-            continue
-
-        vpn_url, headers = client.get_stream_params(url)
         folder = f"{_safe_name(course_title, 28)}_{_safe_name(sub_title, 32)}_{sub_id}"
         out_dir = os.path.join(frames_root, folder)
         os.makedirs(out_dir, exist_ok=True)
 
         cmd = [
             "ffmpeg", "-y",
+            "-skip_frame", "nokey",
             "-headers", headers,
             "-reconnect", "1",
             "-reconnect_streamed", "1",
@@ -131,12 +136,24 @@ def main() -> int:
         res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         if res.returncode != 0:
             err_tail = res.stderr.decode("utf-8", errors="replace")[-600:]
-            print(f"  [WARN] ffmpeg exited {res.returncode}:\n{err_tail}")
-            continue
+            print(f"  [WARN] ffmpeg exited {res.returncode} for {sub_id}:\n{err_tail}", flush=True)
+            return 0
 
         count = _rename_with_timestamps(out_dir, interval_sec)
-        total_frames += count
-        print(f"  [OK] Saved {count} frames -> {out_dir}")
+        print(f"  [OK] Saved {count} frames -> {out_dir}", flush=True)
+        return count
+
+    total_frames = 0
+    workers = min(max_workers, len(targets))
+    print(f"[Plan] Extracting {len(targets)} lecture(s) with {workers} worker(s)...", flush=True)
+    if workers == 1:
+        for lec in targets:
+            total_frames += process_one(lec)
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futs = [pool.submit(process_one, lec) for lec in targets]
+            for fut in as_completed(futs):
+                total_frames += fut.result()
 
     print(f"\n[Done] Total frames extracted: {total_frames}")
     return 0

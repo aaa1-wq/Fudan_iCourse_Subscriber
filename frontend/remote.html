@@ -1075,7 +1075,7 @@
             '<input type="checkbox" data-sub-id="' + String(lec.sub_id).replace(/"/g, "&quot;") + '"' + checked + " />" +
             '<div class="lec-info">' +
               '<div class="lec-title">' + escapeHtml(lec.sub_title || ("课次 " + lec.sub_id)) + "</div>" +
-              '<div class="lec-sub">' + lecStateLabel(lec.state) + (lec.date ? " · " + escapeHtml(lec.date) : "") + "</div>" +
+              '<div class="lec-sub">' + lecStateLabel(lec.state) + (lec.date ? " · " + escapeHtml(lec.date) : "") + " · ID: " + escapeHtml(lec.sub_id) + "</div>" +
             "</div>";
           row.querySelector("input").addEventListener("change", updateExportStats);
           lectureList.appendChild(row);
