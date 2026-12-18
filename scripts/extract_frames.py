@@ -28,10 +28,12 @@ def login_with_retry(max_attempts: int = 8) -> WebVPNSession:
     for attempt in range(max_attempts):
         vpn = WebVPNSession()
         try:
-            print(f"\n[Login] WebVPN (attempt {attempt + 1}/{max_attempts})...")
+            print(f"\n[Login] WebVPN (attempt {attempt + 1}/{max_attempts})...", flush=True)
             vpn.login()
-            print("[Login] iCourse CAS...")
+            print("[Login] iCourse CAS...", flush=True)
             vpn.authenticate_icourse()
+            if not ICourseClient(vpn).check_alive():
+                raise RuntimeError("iCourse auth not verified via API")
             return vpn
         except SecondFactorError:
             vpn.session.close()
@@ -39,7 +41,7 @@ def login_with_retry(max_attempts: int = 8) -> WebVPNSession:
         except Exception as e:
             vpn.session.close()
             if attempt < max_attempts - 1:
-                print(f"  Failed: {type(e).__name__}: {e}; retrying...")
+                print(f"  Failed: {type(e).__name__}: {e}; retrying...", flush=True)
                 time.sleep(5)
             else:
                 raise
