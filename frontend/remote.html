@@ -548,6 +548,9 @@
             <button class="btn-secondary" id="dlTxtBtn" type="button" disabled>保存 .txt</button>
             <button class="btn-green-sm" id="copyBtn" type="button" disabled>复制全文</button>
           </div>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="btn-secondary" id="extractFramesBtn" type="button" disabled>抽选中课次黑板帧（旧课可用）</button>
+          </div>
         </div>
       </div>
     </div>
@@ -620,6 +623,7 @@
       const dlMdBtn = $("dlMdBtn");
       const dlTxtBtn = $("dlTxtBtn");
       const copyBtn = $("copyBtn");
+      const extractFramesBtn = $("extractFramesBtn");
 
       let pollTimer = null;
       let dbReady = false;
@@ -1156,6 +1160,7 @@
         dlMdBtn.disabled = !enabled;
         dlTxtBtn.disabled = !enabled;
         copyBtn.disabled = !enabled;
+        extractFramesBtn.disabled = subIds.length === 0;
 
         if (!subIds.length) {
           exportStats.textContent = "请选择至少 1 节课次";
@@ -1300,9 +1305,60 @@
       optTranscript.addEventListener("change", updateExportStats);
       optPpt.addEventListener("change", updateExportStats);
       optSummary.addEventListener("change", updateExportStats);
+      async function triggerExtractFrames() {
+        clearBoxToast(exportToast);
+        const subIds = getSelectedSubIds();
+        const courseId = String(courseSelect.value || "").trim();
+        if (!courseId || !subIds.length) {
+          showBoxToast(exportToast, "请先选择至少 1 节课次。", "err");
+          return;
+        }
+        if (!getToken()) {
+          settingsPanel.classList.add("open");
+          showBoxToast(exportToast, "请先在右上角“设置”填入 GitHub Token。", "err");
+          return;
+        }
+        extractFramesBtn.disabled = true;
+        extractFramesBtn.textContent = "正在触发抽帧...";
+        try {
+          const repo = getRepo();
+          const res = await fetch(
+            "https://api.github.com/repos/" + repo + "/actions/workflows/extract_frames.yml/dispatches",
+            {
+              method: "POST",
+              headers: Object.assign({ "Content-Type": "application/json" }, apiHeaders(true)),
+              body: JSON.stringify({
+                ref: BRANCH,
+                inputs: {
+                  course_id: courseId,
+                  sub_ids: subIds.join(","),
+                  interval_sec: "180",
+                },
+              }),
+            }
+          );
+          if (res.status === 204) {
+            showBoxToast(
+              exportToast,
+              "已触发旧课黑板抽帧（共 " + subIds.length + " 节）！约 2~5 分钟后前往 GitHub Actions → Extract Blackboard Frames 底部 Artifacts 下载 lecture-frames。",
+              "ok"
+            );
+          } else {
+            const txt = await res.text();
+            throw new Error("触发失败 (" + res.status + "): " + txt);
+          }
+        } catch (err) {
+          showBoxToast(exportToast, err.message, "err");
+        } finally {
+          extractFramesBtn.textContent = "抽选中课次黑板帧（旧课可用）";
+          updateExportStats();
+        }
+      }
+
       dlMdBtn.addEventListener("click", () => downloadFile("md"));
       dlTxtBtn.addEventListener("click", () => downloadFile("txt"));
       copyBtn.addEventListener("click", copyExportText);
+      extractFramesBtn.addEventListener("click", triggerExtractFrames);
 
       syncHeader();
       if (!getToken()) settingsPanel.classList.add("open");

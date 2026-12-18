@@ -1,0 +1,66 @@
+name: Extract Blackboard Frames
+
+on:
+  workflow_dispatch:
+    inputs:
+      course_id:
+        description: "课程 ID（必填，例如 30004）"
+        required: true
+        type: string
+      sub_ids:
+        description: "课次 sub_id，多个用英文逗号隔开（留空则抽取最近 N 节）"
+        required: false
+        default: ""
+        type: string
+      recent_n:
+        description: "留空 sub_ids 时抽取最近几节课（默认 2）"
+        required: false
+        default: "2"
+        type: string
+      interval_sec:
+        description: "抽帧间隔秒数（默认 180 = 每 3 分钟 1 帧）"
+        required: false
+        default: "180"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install lightweight dependencies
+        run: |
+          pip install requests pycryptodome pyotp beautifulsoup4
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Extract frames
+        env:
+          StuId: ${{ secrets.STUID }}
+          UISPsw: ${{ secrets.UISPSW }}
+          UIS_TOTP_SECRET: ${{ secrets.UIS_TOTP_SECRET }}
+          COURSE_ID: ${{ inputs.course_id }}
+          SUB_IDS: ${{ inputs.sub_ids }}
+          RECENT_N: ${{ inputs.recent_n || '2' }}
+          FRAME_INTERVAL_SEC: ${{ inputs.interval_sec || '180' }}
+        run: python -u scripts/extract_frames.py
+
+      - name: Upload blackboard frames artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lecture-frames
+          path: data/frames
+          retention-days: 14
+          if-no-files-found: ignore
