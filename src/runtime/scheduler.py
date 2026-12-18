@@ -228,6 +228,16 @@ class AudioDownloader:
                     "-f", "f32le",
                     path,
                 ]
+                if config.SAVE_FRAMES:
+                    frame_dir = os.path.join(config.FRAMES_DIR, f"{course_id}_{sub_id}")
+                    os.makedirs(frame_dir, exist_ok=True)
+                    cmd.extend([
+                        "-map", "0:v:0?",
+                        "-an",
+                        "-vf", f"fps=1/{config.FRAME_INTERVAL_SEC},scale=1280:-2",
+                        "-q:v", "5",
+                        os.path.join(frame_dir, "frame_%04d.jpg"),
+                    ])
                 proc = subprocess.Popen(
                     cmd, stdout=subprocess.DEVNULL,
                     stderr=subprocess.PIPE,

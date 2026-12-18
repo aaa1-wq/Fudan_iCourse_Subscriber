@@ -138,6 +138,9 @@ SMTP_PORT = 465
 DATA_DIR = os.environ.get("DATA_DIR", "data")
 VIDEO_DIR = os.path.join(DATA_DIR, "videos")
 AUDIO_DIR = os.path.join(DATA_DIR, "audio")  # ffmpeg-decoded f32le scratch buffers
+FRAMES_DIR = os.path.join(DATA_DIR, "frames")  # optional periodic blackboard keyframes
+SAVE_FRAMES = os.environ.get("SAVE_FRAMES", "0").strip().lower() in ("1", "true", "yes")
+FRAME_INTERVAL_SEC = max(15, int(os.environ.get("FRAME_INTERVAL_SEC", "180") or "180"))
 DB_PATH = os.environ.get("DB_PATH", os.path.join(DATA_DIR, "icourse.db"))
 
 # Sherpa-onnx ASR model directory.  Default: SenseVoice (zh+en+ja+ko+yue, int8).

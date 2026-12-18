@@ -17,6 +17,11 @@ on:
           - modelscope:deepseek-ai/DeepSeek-V4-Pro-0813
           - gemini:gemini-2.5-flash
           - gemini:gemini-3-flash-preview
+      save_frames:
+        description: "抽帧保存黑板画面为 Artifact（每 3 分钟 1 帧，保留 14 天）"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -193,6 +198,8 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           RECEIVER_EMAIL: ${{ secrets.RECEIVER_EMAIL }}
           LLM_MODEL: ${{ inputs.model || '' }}
+          SAVE_FRAMES: ${{ github.event_name == 'schedule' && '1' || (inputs.save_frames == false && '0' || '1') }}
+          FRAME_INTERVAL_SEC: "180"
           # All secrets, JSON-encoded. provider_env.py exports only the
           # vars named by config.MODEL_PROVIDERS (api_key_env /
           # base_url_env), so user-defined providers with custom env-var
@@ -202,6 +209,15 @@ jobs:
           eval "$(python scripts/provider_env.py)"
           unset SECRETS_CONTEXT
           python -u main.py
+
+      - name: Upload blackboard frames artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lecture-frames
+          path: data/frames
+          retention-days: 14
+          if-no-files-found: ignore
 
       - name: Deploy database to data branch
         if: always()

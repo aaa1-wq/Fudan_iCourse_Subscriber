@@ -474,6 +474,11 @@
           <option value="gemini:gemini-2.5-flash">Gemini 2.5 Flash（需配 GEMINI_API_KEY）</option>
           <option value="gemini:gemini-3-flash-preview">Gemini 3 Flash Preview（需配 GEMINI_API_KEY）</option>
         </select>
+        <div class="opt-row" style="margin-bottom:12px;">
+          <label class="opt-item">
+            <input type="checkbox" id="saveFramesCheck" checked /> 自动抽帧保存黑板（每 3 分钟 1 帧，下载 ZIP）
+          </label>
+        </div>
         <button class="run-btn" id="runBtn" type="button">
           <span id="runBtnIcon">▶</span>
           <span id="runBtnText">运行 iCourse Check</span>
@@ -582,6 +587,7 @@
       const saveSettingsBtn = $("saveSettingsBtn");
       const clearTokenBtn = $("clearTokenBtn");
       const modelSelect = $("modelSelect");
+      const saveFramesCheck = $("saveFramesCheck");
       const runBtn = $("runBtn");
       const runBtnIcon = $("runBtnIcon");
       const runBtnText = $("runBtnText");
@@ -842,7 +848,13 @@
             {
               method: "POST",
               headers: Object.assign({ "Content-Type": "application/json" }, apiHeaders(true)),
-              body: JSON.stringify({ ref: BRANCH, inputs: { model: selectedModel } }),
+              body: JSON.stringify({
+                ref: BRANCH,
+                inputs: {
+                  model: selectedModel,
+                  save_frames: saveFramesCheck.checked,
+                },
+              }),
             }
           );
           if (res.status === 204) {
